@@ -1,0 +1,5 @@
+# Finance Lab observability contributors
+
+This repository owns sanitized workflow and delivery measurements. The initial import preserves the existing metrics exporter and its synthetic test from [the active source](https://github.com/finance-lab-project/finance-lab/tree/e06fc91da968bedb02d11a0ac1b9193c89998a7e/ops). Run `python3 -m unittest discover -s ops/agents -p 'test_*.py' -v`. The test mocks the service query and uses a temporary directory. Deployment, production monitoring configuration and backups remain with the release operator.
+
+Use a trusted sprint handoff, the actual GitHub Actions claim and one PR against `main`. See [the sprint](https://github.com/finance-lab-project/finance-lab/issues/243) and [repository cutover](https://github.com/finance-lab-project/backend/issues/5). Require independent review on the current head, passing protected `Build and tests / verify`, resolved findings, an expected-SHA merge and a receipt for the resulting revision. Keep examples synthetic and retain co-author attribution.
