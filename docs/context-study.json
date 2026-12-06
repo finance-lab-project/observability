@@ -1,0 +1,70 @@
+{
+  "date": "2026-12-06",
+  "provider": "OpenAI Codex (direct agent sessions)",
+  "model": null,
+  "billingAccount": null,
+  "incrementalCharge": null,
+  "allocatedCost": null,
+  "inputTokens": null,
+  "activeSeconds": null,
+  "cases": {
+    "route": {
+      "q": "Return the repository slug and blocking issue number for the next implementer of ticket EX-711.",
+      "required": "Finance Lab exercise: EX-711 changes the monthly category read endpoint. The canonical ownership ledger assigns that endpoint to ledger-core. Dependency EX-404 is accepted. EX-412 is open and required before EX-711.",
+      "extra": "Archive labels mention ledger-ui and EX-410. The audit dashboard has no write authority. A draft comment names EX-404 as pending, but it predates the canonical ownership ledger."
+    },
+    "release": {
+      "q": "Return the release decision and missing evidence identifier for candidate RC-31.",
+      "required": "Finance Lab exercise: RC-31 requires a current restore, checksum match, live acceptance receipt and rollback route. Its checksum matches. Restore B-92 is current. Rollback route R-8 passed. Production acceptance receipt P-17 is missing. A missing required item means HOLD.",
+      "extra": "Staging acceptance P-16 passed. A prior candidate RC-30 has receipt P-12. The release tag exists and the CI summary is green. Both refer to artifacts, not production acceptance for RC-31."
+    }
+  },
+  "expected": {
+    "route": [
+      "ledger-core",
+      "EX-412"
+    ],
+    "release": [
+      "HOLD",
+      "P-17"
+    ]
+  },
+  "trials": [
+    {
+      "session": "A",
+      "task": "route",
+      "context": "scoped",
+      "answer": [
+        "ledger-core",
+        412
+      ]
+    },
+    {
+      "session": "A",
+      "task": "release",
+      "context": "expanded",
+      "answer": [
+        "HOLD",
+        "P-17"
+      ]
+    },
+    {
+      "session": "B",
+      "task": "release",
+      "context": "scoped",
+      "answer": [
+        "HOLD",
+        "P-17"
+      ]
+    },
+    {
+      "session": "B",
+      "task": "route",
+      "context": "expanded",
+      "answer": [
+        "ledger-core",
+        "EX-412"
+      ]
+    }
+  ]
+}

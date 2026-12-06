@@ -16,7 +16,12 @@ jobs:
           persist-credentials: false
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Test the metrics exporter using synthetic input
-        run: python3 -m unittest discover -s ops/agents -p 'test_*.py' -v
+        env:
+          OBS_REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
+          OBS_PULL: ${{ github.event.pull_request.number }}
+        run: python3 ops/agents/workflow_span.py -- python3 -m unittest discover -s ops/agents -p 'test_*.py' -v
+      - name: Verify the public delivery cohort and context comparison
+        run: node --test src/test/measurements.test.mjs
       - name: Verify the public status page in Chromium
         run: |
           npm install --prefix "$RUNNER_TEMP/status-tools" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
