@@ -1,0 +1,115 @@
+{
+  "repository": "finance-lab",
+  "number": 250,
+  "issue": 249,
+  "url": "https://github.com/finance-lab-project/finance-lab/pull/250",
+  "opened": "2026-12-03T18:09:13Z",
+  "closed": "2026-12-04T02:48:28Z",
+  "merged": "2026-12-04T02:48:26Z",
+  "headSha": "4afa79b38fd61f897fcc35da6794bd34f32029a5",
+  "model": null,
+  "usage": null,
+  "events": [
+    {
+      "stage": "queued",
+      "at": "2026-12-03T18:12:45Z",
+      "url": "https://api.github.com/repos/finance-lab-project/finance-lab/issues/events/38123001565",
+      "reason": "copilot_assignment"
+    },
+    {
+      "stage": "active",
+      "at": "2026-12-03T18:17:03Z",
+      "url": "https://api.github.com/repos/finance-lab-project/finance-lab/issues/events/38123442506",
+      "reason": "copilot_work_started"
+    },
+    {
+      "stage": "blocked",
+      "at": "2026-12-03T18:18:31Z",
+      "url": "https://github.com/finance-lab-project/finance-lab/actions/runs/47172301177/attempts/1",
+      "reason": "action_required"
+    },
+    {
+      "stage": "completed",
+      "at": "2026-12-03T18:19:08Z",
+      "url": "https://api.github.com/repos/finance-lab-project/finance-lab/issues/events/38123658633",
+      "reason": "copilot_work_finished"
+    },
+    {
+      "stage": "review",
+      "at": "2026-12-03T18:24:27Z",
+      "url": "https://github.com/finance-lab-project/finance-lab/pull/250#pullrequestreview-6175911463",
+      "reason": "technical_review"
+    },
+    {
+      "stage": "retry",
+      "at": "2026-12-04T02:38:11Z",
+      "url": "https://github.com/finance-lab-project/finance-lab/actions/runs/47172301177/attempts/2",
+      "reason": "approved_rerun"
+    },
+    {
+      "stage": "active",
+      "at": "2026-12-04T02:38:14Z",
+      "url": "https://github.com/finance-lab-project/finance-lab/actions/runs/47172301177/job/144773603479",
+      "reason": "verify_started"
+    },
+    {
+      "stage": "completed",
+      "at": "2026-12-04T02:44:28Z",
+      "url": "https://github.com/finance-lab-project/finance-lab/actions/runs/47172301177/job/144773603479",
+      "reason": "verify_success"
+    },
+    {
+      "stage": "merged",
+      "at": "2026-12-04T02:48:26Z",
+      "url": "https://github.com/finance-lab-project/finance-lab/pull/250",
+      "reason": "merged"
+    },
+    {
+      "stage": "completed",
+      "at": "2026-12-04T02:48:28Z",
+      "url": "https://github.com/finance-lab-project/finance-lab/issues/249",
+      "reason": "issue_closed"
+    }
+  ],
+  "stages": [
+    {
+      "name": "Queued for Copilot",
+      "stage": "queued",
+      "source": "github_assignment_and_provider_events",
+      "start": "2026-12-03T18:12:45Z",
+      "end": "2026-12-03T18:17:03Z",
+      "url": "https://api.github.com/repos/finance-lab-project/finance-lab/issues/events/38123001565"
+    },
+    {
+      "name": "Copilot work session",
+      "stage": "active",
+      "source": "github_copilot_work_events",
+      "start": "2026-12-03T18:17:03Z",
+      "end": "2026-12-03T18:19:08Z",
+      "url": "https://api.github.com/repos/finance-lab-project/finance-lab/issues/events/38123658633"
+    },
+    {
+      "name": "Waiting for workflow approval",
+      "stage": "human_wait",
+      "source": "github_actions",
+      "reason": "action_required",
+      "start": "2026-12-03T18:18:31Z",
+      "end": "2026-12-04T02:38:11Z",
+      "url": "https://github.com/finance-lab-project/finance-lab/actions/runs/47172301177/attempts/1",
+      "run": 47172301177,
+      "attempt": 1
+    },
+    {
+      "name": "Verification after retry",
+      "stage": "active",
+      "source": "github_actions",
+      "start": "2026-12-04T02:38:14Z",
+      "end": "2026-12-04T02:44:28Z",
+      "url": "https://github.com/finance-lab-project/finance-lab/actions/runs/47172301177/job/144773603479",
+      "run": 47172301177,
+      "attempt": 2
+    }
+  ],
+  "jobs": [],
+  "record": "https://github.com/finance-lab-project/finance-lab/issues/237#issuecomment-7388104499"
+}

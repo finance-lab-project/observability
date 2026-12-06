@@ -265,16 +265,17 @@ $('latest').addEventListener('click', () => {
   cursor = null;
   render();
 });
-$('export').addEventListener('click', () => {
+function downloadTrace(data, filename) {
   const url = URL.createObjectURL(
-    new Blob([JSON.stringify(otlp(trace), null, 2)], { type: 'application/json' }),
+    new Blob([JSON.stringify(otlp(data), null, 2)], { type: 'application/json' }),
   );
   const a = el('a');
   a.href = url;
-  a.download = trace.repository + '-pr-' + trace.number + '-otlp.json';
+  a.download = filename;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
-});
+}
+$('export').addEventListener('click', () => downloadTrace(trace, trace.repository + '-pr-' + trace.number + '-otlp.json'));
 const benchmarks = [
   ['Year Summary', 26.462, 39.205],
   ['History', 9.991, 13.044],
@@ -326,4 +327,26 @@ async function loadPublishedMeasurements() {
 }
 loadPublishedMeasurements().catch(() => {
   // The visible links offer the evidence directly when a public JSON request fails.
+});
+
+async function renderHandoff() {
+  const response = await fetch(new URL('./copilot-handoff.json', import.meta.url), { credentials: 'omit' });
+  if (!response.ok) throw new Error('Handoff unavailable');
+  const record = await response.json();
+  const total = seconds(record.opened, record.closed);
+  for (const stage of record.stages) {
+    const elapsed = seconds(stage.start, stage.end);
+    $('handoff-waterfall').append(row(stage.name, 100 * seconds(record.opened, stage.start) / total,
+      100 * elapsed / total, duration(elapsed), stage.stage === 'human_wait', stage.url));
+  }
+  for (const event of record.events) {
+    const item = el('li');
+    item.append(link(event.at.replace('T', ' ').replace('Z', ' UTC') + ' · ' + event.reason.replaceAll('_', ' '), event.url));
+    $('handoff-events').append(item);
+  }
+  $('handoff-export').disabled = false;
+  $('handoff-export').addEventListener('click', () => downloadTrace(record, 'finance-lab-issue-249-otlp.json'));
+}
+renderHandoff().catch(() => {
+  $('handoff-waterfall').textContent = 'Could not load the handoff. The source links below include the recorded times.';
 });
