@@ -159,11 +159,22 @@
             <h3>Agent Workflow Trace</h3>
             <p>
               Export the displayed GitHub job intervals as OpenTelemetry trace JSON. These
-              reconstructed spans cover observed runner jobs. Model calls and tokens per stage
+              reconstructed spans cover observed runner jobs and recorded Copilot work sessions when available. Model calls and tokens per stage
               require provider instrumentation.
             </p>
           </div>
           <button id="export" type="button">Export OTLP JSON</button>
+        </div>
+        <div class="panel" id="handoff-example">
+          <div class="panel-head"><h3>Where a real handoff waited</h3>
+            <a href="https://github.com/finance-lab-project/finance-lab/issues/249">Issue #249 ↗</a></div>
+          <p>GitHub recorded this Copilot session and both verification attempts on the same revision. The first attempt needed maintainer approval. Its wait overlaps the end of implementation and the review.</p>
+          <div id="handoff-waterfall"></div>
+          <p class="fine">Bars share one clock. Provider session time includes tool work. Inference time, model and tokens were unavailable.</p>
+          <details><summary>Source events and reasons</summary><ol id="handoff-events"></ol></details>
+          <p><a href="./copilot-handoff.json">Recorded handoff data</a> ·
+            <a href="https://github.com/finance-lab-project/finance-lab/issues/237#issuecomment-7388104499">Operator verification ↗</a></p>
+          <button type="button" id="handoff-export" disabled>Export the issue handoff</button>
         </div>
       </section>
       <section id="application">

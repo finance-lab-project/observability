@@ -72,7 +72,7 @@ test('anonymous status shows only public observations, release evidence and stal
 
 test('public engineering portal replays evidence, handles a missing API, and exports public intervals', async t => {
     const publicDir = path.resolve('docs');
-    const publicFiles = ['.nojekyll', 'context-study.json', 'delivery-cohort.json', 'evidence.js', 'grafana.json', 'index.html', 'measurements.mjs', 'portal.css', 'portal.js', 'reference.js'];
+    const publicFiles = ['.nojekyll', 'context-study.json', 'copilot-handoff.json', 'delivery-cohort.json', 'evidence.js', 'grafana.json', 'index.html', 'measurements.mjs', 'portal.css', 'portal.js', 'reference.js'];
     assert.deepEqual((await fs.readdir(publicDir)).sort(), publicFiles);
     const mime = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json'};
     const site = http.createServer(async (req, res) => {
@@ -104,6 +104,18 @@ test('public engineering portal replays evidence, handles a missing API, and exp
     await page.getByRole('button', {name: 'Latest', exact: true}).click();
     await page.getByRole('button', {name: 'p50', exact: true}).click();
     assert.match(await page.locator('#latency').textContent(), /26\.5 ms/);
+    const handoff = page.locator('#handoff-example');
+    await handoff.getByText('Waiting for workflow approval').waitFor();
+    assert.equal(await handoff.locator('.barrow').count(), 4);
+    const [handoffDownload] = await Promise.all([
+        page.waitForEvent('download'), handoff.getByRole('button', { name: 'Export the issue handoff' }).click()
+    ]);
+    const envelope = JSON.parse(await fs.readFile(await handoffDownload.path(), 'utf8'));
+    const handoffSpans = envelope.resourceSpans[0].scopeSpans[0].spans;
+    assert.equal(handoffSpans.length, 5);
+    assert.ok(handoffSpans[0].events.some(e => e.name === 'action_required'));
+    assert.ok(handoffSpans[0].events.some(e => e.name === 'approved_rerun'));
+    assert.ok(handoffSpans.slice(1).every(span => span.parentSpanId === handoffSpans[0].spanId));
     const [download] = await Promise.all([
         page.waitForEvent('download'),
         page.getByRole('button', {name: 'Export OTLP JSON'}).click()
@@ -135,6 +147,9 @@ test('public engineering portal replays evidence, handles a missing API, and exp
             payload = {title: 'Fixture ' + path.split('/')[1], head: {ref:'feature', sha}, created_at:at('10:00'), commits:101};
         } else if (path.endsWith('/commits')) {
             payload = Array.from({length:100}, (_,i)=>({sha:i===99?earlierSha:i.toString(16).padStart(40,'0'), commit:{author:{date:at('10:01')}, message:'public fixture'}}));
+        } else if (path.endsWith('/timeline')) {
+            payload = [{id: 801, event: 'copilot_work_started', created_at: at('10:01')},
+                {id: 802, event: 'copilot_work_finished', created_at: at('10:02')}];
         } else if (path.endsWith('/reviews')) {
             payload = [];
         } else if (path === 'actions/runs') {
@@ -179,6 +194,8 @@ test('public engineering portal replays evidence, handles a missing API, and exp
     assert.match(await live.locator('#waterfall .barrow').nth(1).textContent(), /16m \d+s/);
     const [cachedDownload] = await Promise.all([live.waitForEvent('download'), live.locator('#export').click()]);
     assert.equal(cachedDownload.suggestedFilename(), 'observability-pr-8-otlp.json');
+    const liveTrace = JSON.parse(await fs.readFile(await cachedDownload.path(), 'utf8'));
+    assert.ok(liveTrace.resourceSpans[0].scopeSpans[0].spans.some(s => s.name === 'Copilot work session'));
     queued = true;
     await live.locator('#refresh').click();
     await live.locator('[data-step="ci"] small').getByText('Pending').waitFor();

@@ -36,10 +36,14 @@ export async function get(repo, path, signal) {
 export async function loadTrace(repo, number, signal, previous) {
   if (!Number.isSafeInteger(number) || number < 1) throw Error('Invalid PR number');
   const path = 'pulls/' + number;
-  const [pr, cs, rs] = await Promise.all([
+  const [pr, cs, rs, workTimeline] = await Promise.all([
     get(repo, path, signal),
     get(repo, path + '/commits?per_page=100', signal),
     get(repo, path + '/reviews?per_page=100', signal),
+    get(repo, 'issues/' + number + '/timeline?per_page=100', signal).catch((error) => {
+      if (signal.aborted) throw error;
+      return null;
+    }),
   ]);
   const commits = cs.map((c) => ({
     sha: c.sha,
@@ -103,18 +107,40 @@ export async function loadTrace(repo, number, signal, previous) {
       .map((r) => (r.status === 'completed' ? r.conclusion || 'unknown' : 'pending')),
     commits,
     reviews,
+    ...providerWork(repo, number, workTimeline || []),
     jobs: work.flat(),
     observedAt: new Date().toISOString(),
     partial:
-      jobsTruncated ||
+      !workTimeline || workTimeline.length === 100 || jobsTruncated ||
       pr.commits > 100 ||
       rs.length === 100 ||
       eligible.length > 8 ||
       listing.workflow_runs.length === 50,
   };
 }
+export function providerWork(repo, number, timeline) {
+  const providerEvents = [], stages = [];
+  let start = null;
+  for (const e of timeline) {
+    if (!['copilot_work_started', 'copilot_work_finished'].includes(e.event) ||
+        !Number.isFinite(Date.parse(e.created_at))) continue;
+    const url = Number.isSafeInteger(e.id) ?
+      api + repo + '/issues/events/' + e.id : web + repo + '/pull/' + number;
+    const began = e.event === 'copilot_work_started';
+    providerEvents.push({ at: e.created_at, phase: 'work', label: began ? 'Copilot work started' : 'Copilot work finished', url });
+    if (began) {
+      start = e.created_at;
+    } else {
+      if (start && seconds(start, e.created_at) >= 0)
+        stages.push({ name: 'Copilot work session', stage: 'active', source: 'github_copilot_work_events',
+          start, end: e.created_at, url });
+      start = null;
+    }
+  }
+  return { providerEvents, stages };
+}
 export function events(t) {
-  const list = [{ at: t.opened, phase: 'pr', label: 'Pull request opened', url: t.url }];
+  const list = [{ at: t.opened, phase: 'pr', label: 'Pull request opened', url: t.url }, ...(t.providerEvents || [])];
   for (const c of t.commits)
     list.push({ at: c.at, phase: 'work', label: c.actor + ' · commit recorded', url: c.url });
   for (const r of t.reviews)
@@ -157,18 +183,34 @@ export function otlp(t) {
     attributes: labels,
   });
   const jobs = t.jobs.filter((j) => j.end && seconds(j.start, j.end) >= 0);
+  const stages = (t.stages || []).filter((stage) => stage.end && seconds(stage.start, stage.end) >= 0);
   const marks = [
     t.opened,
     ...(t.closed ? [t.closed] : []),
     ...jobs.flatMap((j) => [j.start, j.end]),
+    ...stages.flatMap((stage) => [stage.start, stage.end]),
   ].sort((a, b) => Date.parse(a) - Date.parse(b));
   const root = make(parent, t.repository + ' PR #' + t.number, marks[0], marks[marks.length - 1], [
     attr('vcs.change.url', t.url),
     attr('finance_lab.source', 'reconstructed_public_github_events'),
+    ...(t.headSha ? [attr('vcs.ref.head.revision', t.headSha)] : []),
+    ...(t.issue ? [attr('finance_lab.issue', t.issue)] : []),
     attr('finance_lab.pr.state', t.merged ? 'merged' : t.closed ? 'closed' : 'open'),
   ]);
+  if (t.events) root.events = t.events.map((event) => ({
+    name: event.reason, timeUnixNano: ns(event.at),
+    attributes: [attr('finance_lab.stage', event.stage), attr('finance_lab.evidence.url', event.url)],
+  }));
   const spans = [
     root,
+    ...stages.map((stage) => ({
+      ...make(hexId(8), stage.name, stage.start, stage.end, [
+        attr('finance_lab.stage', stage.stage), attr('finance_lab.source', stage.source),
+        attr('finance_lab.evidence.url', stage.url),
+        ...(stage.reason ? [attr('finance_lab.reason', stage.reason)] : []),
+        ...(stage.run ? [attr('ci.pipeline.run.id', stage.run), attr('finance_lab.attempt', stage.attempt)] : []),
+      ]), parentSpanId: parent,
+    })),
     ...jobs.map((j) => ({
       ...make(hexId(8), j.type === 'review' ? 'Review job' : 'CI job', j.start, j.end, [
         attr('ci.job.url', j.url),
