@@ -14,3 +14,11 @@ The public trace download contains reconstructed job intervals in OTLP/HTTP JSON
 
 Run the exporter tests with `python3 -m unittest discover -s ops/agents -v`. CI also exercises the status page in Chromium with synthetic receipts.
 
+
+## Measured workflow and study
+
+Each verification run measures the exporter-test process at its source. Open the **Measured verification span** in the GitHub Actions job summary to find its OTLP/HTTP JSON, revision, run, attempt and PR when available. The span records success or failure and has no command arguments, raw environment or provider-billing data. GitHub retains job summaries with workflow runs under the repository's retention settings. Bundled public cohorts and study aggregates remain in version control.
+
+An operator with a private OTLP/HTTP JSON export of OpenTelemetry GenAI client spans can pipe it to `python3 ops/agents/provider_usage.py`. Its output contains request counts and covered token aggregates. The utility deduplicates span identities and drops every free-text field. It reports incomplete totals as null, including when a provider omits token usage. Raw data stays within the operator environment. The public pilot has no live provider export or verified account-level costs.
+
+The [matched context study](ops/agents/context-study.md) reports four actual first responses. The [delivery cohort](docs/delivery-cohort.json) maps 13 feature commits to a verified production outcome. Each commit is counted at its first observed release. The 21 November receipt supplies minute precision, so the deployment interval is rounded. We classify v0.4.0 as planned from its scheduled production record. Counts for failures, repairs and incomplete classifications stay visible without inferring zero from absent data. [DORA definitions](https://dora.dev/guides/dora-metrics/)

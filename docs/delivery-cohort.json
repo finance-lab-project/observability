@@ -1,0 +1,90 @@
+{
+  "scope": "Finance Lab Budget pilot",
+  "deployments": [
+    {
+      "version": "v0.1.0",
+      "at": "2026-11-21T07:22:00Z",
+      "precision": "minute",
+      "source": "https://github.com/finance-lab-project/finance-lab/releases/tag/v0.1.0",
+      "failed": null,
+      "rework": null,
+      "commits": []
+    },
+    {
+      "version": "v0.4.0",
+      "at": "2026-11-28T03:39:11Z",
+      "precision": "second",
+      "source": "https://github.com/finance-lab-project/finance-lab/issues/43",
+      "failed": null,
+      "rework": false,
+      "cohort": "https://github.com/finance-lab-project/finance-lab/issues/63",
+      "commits": [
+        {
+          "sha": "c039f82dd0b9c035c7a11ecd858f366345dee366",
+          "at": "2026-11-21T13:23:55Z",
+          "pr": 35
+        },
+        {
+          "sha": "a9465ce24057680f60dc0b34f3be8e5052e93a31",
+          "at": "2026-11-22T05:25:43Z",
+          "pr": 36
+        },
+        {
+          "sha": "687d2e0bc005b367afa5abefc66699b4a914a17a",
+          "at": "2026-11-22T06:05:11Z",
+          "pr": 36
+        },
+        {
+          "sha": "933373d7ee5fcfe12e0aaa4426aa632432e48a98",
+          "at": "2026-11-24T13:55:00Z",
+          "pr": 44
+        },
+        {
+          "sha": "b99a7cd21940f284887ceaf5e8aa23bf16523e91",
+          "at": "2026-11-25T18:22:23Z",
+          "pr": 51
+        },
+        {
+          "sha": "40ce20d8e63b81ce0721268b119b63ab7779c619",
+          "at": "2026-11-25T18:40:38Z",
+          "pr": 51
+        },
+        {
+          "sha": "b9e58b0e568cde8ec44482d62d10902edffa01ea",
+          "at": "2026-11-25T18:59:07Z",
+          "pr": 51
+        },
+        {
+          "sha": "0cee1e017b8143e42ed0178604a09967f41e2663",
+          "at": "2026-11-25T19:23:07Z",
+          "pr": 52
+        },
+        {
+          "sha": "4f49023aa7a5b5c99426d982edbcd95d98e45a89",
+          "at": "2026-11-25T19:40:37Z",
+          "pr": 52
+        },
+        {
+          "sha": "6910fe6d7db4d9aabb78b319396597237a85ebf9",
+          "at": "2026-11-25T20:05:02Z",
+          "pr": 53
+        },
+        {
+          "sha": "e94601d4debf63b4d3362494caf3c0e4ca1765a6",
+          "at": "2026-11-25T20:23:18Z",
+          "pr": 53
+        },
+        {
+          "sha": "33b3e8a20e589c8d5b281bda90b2d060418adbc7",
+          "at": "2026-11-26T06:49:20Z",
+          "pr": 53
+        },
+        {
+          "sha": "c6afac91f71c02a0e3be10f66864d1452cd2ee18",
+          "at": "2026-11-26T06:52:19Z",
+          "pr": 53
+        }
+      ]
+    }
+  ]
+}

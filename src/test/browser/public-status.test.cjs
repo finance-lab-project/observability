@@ -72,9 +72,9 @@ test('anonymous status shows only public observations, release evidence and stal
 
 test('public engineering portal replays evidence, handles a missing API, and exports public intervals', async t => {
     const publicDir = path.resolve('docs');
-    const publicFiles = ['.nojekyll', 'evidence.js', 'grafana.json', 'index.html', 'portal.css', 'portal.js', 'reference.js'];
+    const publicFiles = ['.nojekyll', 'context-study.json', 'delivery-cohort.json', 'evidence.js', 'grafana.json', 'index.html', 'measurements.mjs', 'portal.css', 'portal.js', 'reference.js'];
     assert.deepEqual((await fs.readdir(publicDir)).sort(), publicFiles);
-    const mime = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json'};
+    const mime = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json'};
     const site = http.createServer(async (req, res) => {
         const filename = req.url === '/observability/' ? 'index.html' : req.url.slice('/observability/'.length);
         if (!req.url.startsWith('/observability/') || !publicFiles.includes(filename)) {
@@ -93,6 +93,8 @@ test('public engineering portal replays evidence, handles a missing API, and exp
     await page.route('https://api.github.com/**', route => route.fulfill({status: 403, body: '{}'}));
     await page.goto(origin + '/observability/');
     await page.getByText(/Showing saved evidence for observability #5/).waitFor();
+    await page.getByText('1/2 exact answers', {exact: true}).waitFor();
+    assert.equal(await page.locator('#delivery-lead').textContent(), '56h 40m');
     assert.equal(await page.locator('#elapsed').textContent(), '25m 34s');
     assert.equal(await page.locator('#waterfall .barrow').count(), 6);
     await page.getByRole('button', {name: /Production No linked receipt/}).click();

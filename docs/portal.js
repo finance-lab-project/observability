@@ -1,3 +1,4 @@
+import { deliveryMeasures, deliveryLabels, scoreStudy } from './measurements.mjs';
 import { reference } from './reference.js';
 import { duration, events, get, loadTrace, otlp, seconds } from './evidence.js';
 const $ = (id) => document.getElementById(id);
@@ -303,3 +304,26 @@ refresh();
 setInterval(() => {
   if (document.visibilityState === 'visible') refresh();
 }, 600000);
+
+async function loadPublishedMeasurements() {
+  const read = async (file) => {
+    const res = await fetch(new URL(file, import.meta.url), { credentials: 'omit' });
+    if (!res.ok) throw new Error('Could not load public measurement records');
+    return res.json();
+  };
+  const [cohort, study] = await Promise.all([read('./delivery-cohort.json'), read('./context-study.json')]);
+  const delivery = deliveryMeasures(cohort.deployments);
+  for (const [metric, [value, coverage]] of Object.entries(deliveryLabels(delivery, duration))) {
+    const node = $('delivery-' + metric);
+    node.textContent = value;
+    node.nextElementSibling.textContent = coverage;
+  }
+  for (const [condition, results] of Object.entries(scoreStudy(study))) {
+    const node = $(condition + '-study');
+    node.textContent = results.exact + '/' + results.attempts + ' exact answers';
+    node.nextElementSibling.textContent = results.bytes.toLocaleString('en-US') + ' bytes of task text';
+  }
+}
+loadPublishedMeasurements().catch(() => {
+  // The visible links offer the evidence directly when a public JSON request fails.
+});
