@@ -21,7 +21,8 @@ test('anonymous status shows only public observations, release evidence and stal
     const privateValue = 'synthetic-private-marker';
     await fs.writeFile(receipts, JSON.stringify([
         {version: 'v0.0.1', date: '2026-01-01'},
-        {version: 'v0.5.0', date: '2026-01-02', logs: privateValue}
+        {version: 'v0.5.0', date: '2026-01-02', logs: privateValue},
+        {version: 'v0.5.1', date: '2026-01-03'}
     ]));
     let code = 200;
     const upstream = http.createServer((req, res) => {
@@ -51,9 +52,11 @@ test('anonymous status shows only public observations, release evidence and stal
     assert.ok(!(await response.text()).includes(privateValue));
     assert.equal(await page.locator('#status').textContent(), 'Current · Available');
     assert.match(await page.locator('dd').nth(2).textContent(), /^\d+ ms$/);
-    assert.equal(await page.locator('dd').last().textContent(), 'v0.5.0');
-    assert.deepEqual(await page.locator('li a').allTextContents(), ['v0.5.0', 'v0.0.1']);
+    assert.equal(await page.locator('dd').last().textContent(), 'v0.5.1');
+    assert.deepEqual(await page.locator('li a').allTextContents(), ['v0.5.1', 'v0.5.0', 'v0.0.1']);
     assert.equal(await page.locator('li a').first().getAttribute('href'),
+        'https://github.com/finance-lab-project/product/releases/tag/v0.5.1');
+    assert.equal(await page.locator('li a').nth(1).getAttribute('href'),
         'https://github.com/finance-lab-project/backend/releases/tag/v0.5.0');
     assert.equal(await page.locator('li a').last().getAttribute('href'),
         'https://github.com/finance-lab-project/finance-lab/releases/tag/v0.0.1');
