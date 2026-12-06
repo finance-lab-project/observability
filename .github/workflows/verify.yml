@@ -17,3 +17,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - name: Test the metrics exporter using synthetic input
         run: python3 -m unittest discover -s ops/agents -p 'test_*.py' -v
+      - name: Verify the public status page in Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/status-tools" --ignore-scripts --no-audit --no-fund playwright-core@1.56.1
+          CHROME_BIN="$(command -v google-chrome)" NODE_PATH="$RUNNER_TEMP/status-tools/node_modules" node --test src/test/browser/public-status.test.cjs
