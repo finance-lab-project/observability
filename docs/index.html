@@ -37,7 +37,7 @@
       </div>
       <nav aria-label="Portal sections">
         <a href="#workflow">Agent workflow</a><a href="#application">Application</a
-        ><a href="#delivery">Delivery</a><a href="#contribute">Contribute &amp; access</a>
+        ><a href="#delivery">Delivery</a><a href="#study">Context study</a><a href="#contribute">Contribute &amp; access</a>
       </nav>
       <section id="workflow">
         <div class="heading">
@@ -227,15 +227,15 @@
             <div>
               <dt>Deployment frequency</dt>
               <dd>
-                <strong>7 days apart</strong
+                <strong id="delivery-interval">See cohort records</strong
                 ><small>Two confirmed deployments, one observed interval.</small>
               </dd>
             </div>
             <div>
               <dt>Change lead time</dt>
               <dd>
-                <strong>40h 21m 55s</strong
-                ><small>v0.4.0 release-tip commit to production verification. One commit.</small>
+                <strong id="delivery-lead">See cohort records</strong
+                ><small>Median commit-to-production time across 13 commits in the six shipped feature PRs for v0.4.0.</small>
               </dd>
             </div>
             <div>
@@ -249,20 +249,34 @@
               <dt>Change fail rate</dt>
               <dd>
                 <strong>Unknown</strong
-                ><small>Needs classified production deployments and their outcomes.</small>
+                ><small>0 of 2 deployments have explicit failure classifications.</small>
               </dd>
             </div>
             <div>
               <dt>Deployment rework rate</dt>
               <dd>
                 <strong>Unknown</strong
-                ><small>Needs deployments linked to production incidents.</small>
+                ><small>1 of 2 deployments is classified for incident-driven rework.</small>
               </dd>
             </div>
           </dl>
           <a href="https://github.com/finance-lab-project/finance-lab/issues/63"
-            >Delivery evidence ↗</a
-          >
+            >Production verification ↗</a
+          > · <a href="./delivery-cohort.json">Deployment and commit records</a>
+        </div>
+      </section>
+      <section id="study">
+        <div class="heading"><h2>Context efficiency study</h2></div>
+        <div class="panel">
+          <h3>Two tasks, two context sizes</h3>
+          <p>Two independent Codex workers each answered a synthetic routing question and a release decision. Each task was tested with both context sizes. Neither worker received the answer key.</p>
+          <dl class="dora">
+            <div><dt>Scoped context</dt><dd><strong id="scoped-study">See study records</strong><small>Scoped input</small></dd></div>
+            <div><dt>Expanded context</dt><dd><strong id="expanded-study">See study records</strong><small>Expanded input</small></dd></div>
+          </dl>
+          <p>The scoped routing answer returned the correct issue number without its project prefix. Keep full identifiers in machine handoffs. With two task pairs and no verified model, token or cost readout, the sample supports no change to model routing.</p>
+          <a href="https://github.com/finance-lab-project/observability/blob/main/ops/agents/context-study.md">Method and limitations</a> ·
+          <a href="./context-study.json">Synthetic tasks and recorded answers</a>
         </div>
       </section>
       <section id="contribute">
@@ -324,8 +338,7 @@
             <a href="https://github.com/finance-lab-project/observability/issues/2"
               >model and context experiment</a
             >
-            will compare tokens, completion time and quality across comparable tasks. Token totals
-            by agent, model and stage are currently unknown.
+            records the initial context comparison. Provider tokens, active time and model labels remain unobserved.
           </p>
         </div>
         <details class="panel">
