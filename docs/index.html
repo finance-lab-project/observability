@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore Finance Lab agent workflows, application measurements, and software delivery evidence.">
+  <meta name="color-scheme" content="dark">
+  <meta name="referrer" content="no-referrer">
+  <title>Observability · Finance Lab</title>
+  <link rel="stylesheet" href="./portal.css">
+  <script type="module" src="./portal.js"></script>
+</head>
+<body>
+<a href="#workflow" class="skip">Skip to workflow</a>
+<header><div class="mast wrap"><a class="brand" href="#top" aria-label="Finance Lab observability"><span aria-hidden="true" class="mark">F</span> Finance Lab <span class="divider">/</span> <span class="subbrand">Observability</span></a><a class="source" href="https://github.com/finance-lab-project/observability">Source on GitHub ↗</a></div></header>
+<main id="top" class="wrap">
+  <div class="intro"><div><h1>Engineering observability</h1><p>Follow a change from implementation through review and CI. Explore measurements for Finance Lab’s budgeting application and its delivery process.</p></div></div>
+  <nav aria-label="Portal sections"><a href="#workflow">Agent workflow</a><a href="#application">Application</a><a href="#delivery">Delivery</a><a href="#contribute">Contribute &amp; access</a></nav>
+  <section id="workflow"><div class="heading"><div><p class="kicker">Development</p><h2>Agent workflow</h2></div><span class="badge" id="pr-state">Recorded trace</span></div>
+    <div class="picker"><label for="repo">Repository<select id="repo"><option>observability</option><option>backend</option><option>frontend</option><option>docs</option><option>product</option><option>.github</option><option>finance-lab</option></select></label><label for="pull">Pull request<select id="pull"><option value="5">#5 · Move monitoring and public status into observability</option></select></label><button id="refresh" type="button">Refresh activity</button></div>
+    <p class="fine" id="fresh" role="status">Reference run from 6 December 2026. Loading public GitHub activity…</p>
+    <div class="metrics"><div><span>PR elapsed</span><strong id="elapsed">25m 34s</strong></div><div><span>Observed commits</span><strong id="commits">3</strong></div><div><span>Review jobs</span><strong id="reviews">3</strong></div><div><span>CI jobs</span><strong id="ci">3</strong></div></div>
+    <div class="panel"><div class="panel-head"><h3 id="trace-title">Move monitoring and public status into observability</h3><a id="pr-url" href="https://github.com/finance-lab-project/observability/pull/5">Pull request ↗</a></div>
+      <div class="graph-scroll"><div class="graph" aria-label="Implementation branches to review and CI, then converges at merge. Production requires a deployment receipt.">
+        <svg viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true"><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#83b0bc"/></marker></defs><g fill="none" stroke="#83b0bc" stroke-width="2" marker-end="url(#arrow)"><path d="M190 100H220Q230 100 230 90V67Q230 57 240 57H280"/><path d="M190 100H220Q230 100 230 110V142Q230 152 240 152H280"/><path d="M480 57H510Q521 57 521 68V90Q521 100 534 100H580"/><path d="M480 152H510Q521 152 521 141V110Q521 100 534 100H580"/><path d="M758 100H810" stroke-dasharray="4 5"/></g><path id="loop-edge" d="M375 28V17Q375 10 365 10H108Q98 10 98 20V73" stroke="#e4a75c" fill="none" stroke-width="2" marker-end="url(#arrow)"/></svg>
+        <span id="loop-label">2 review-to-revision loops</span>
+        <button class="node work" data-step="work"><b>Implementation</b><small>3 commits</small></button><button class="node review" data-step="review" aria-pressed="true"><b>Review</b><small>Approved</small></button><button class="node check" data-step="ci"><b>CI checks</b><small>Success</small></button><button class="node merge" data-step="merge"><b>Merge</b><small>Merged</small></button><button class="node deploy" data-step="deploy"><b>Production</b><small>Unlinked</small></button>
+      </div></div>
+      <div class="scrub"><label for="cursor">Replay events</label><input id="cursor" type="range" min="0" max="0" value="0"><button type="button" id="latest">Latest</button></div><p id="cursor-label" class="fine"></p>
+    </div>
+    <div class="split"><div class="panel"><div class="panel-head"><h3>Execution waterfall</h3><span class="fine">Runner wall time</span></div><div id="waterfall"></div><p class="fine" id="gap"></p></div><div class="panel"><div class="panel-head"><h3 id="detail-title">Review events</h3></div><div id="detail" aria-live="polite"></div></div></div>
+    <div class="panel tools"><div><h3>Agent Workflow Trace</h3><p>Export the displayed GitHub job intervals as OpenTelemetry trace JSON. These reconstructed spans cover observed runner jobs. Model calls and tokens per stage require provider instrumentation.</p></div><button id="export" type="button">Export OTLP JSON</button></div>
+  </section>
+  <section id="application"><div class="heading"><div><p class="kicker">Application</p><h2>Latency by route</h2></div><span class="badge">Synthetic benchmark</span></div>
+    <div class="panel"><div class="panel-head"><div><h3>Budget application</h3><p class="fine">6 Dec 2026 · 09:20 Moscow · 20 observations per route</p></div><div class="toggle" role="group" aria-label="Latency percentile"><button aria-pressed="false" data-percentile="p50">p50</button><button aria-pressed="true" data-percentile="p95">p95</button></div></div><div id="latency"></div><p>20 of 20 synthetic journeys completed. The workload recorded zero errors across 120 screen requests and 20 health probes. Year Summary had the highest p95. Production demand and user completion rates are unmeasured here.</p><a href="https://github.com/finance-lab-project/backend/actions/runs/47617276236/job/145980179736">Benchmark evidence ↗</a></div>
+    <div class="panel tools"><div><h3>Grafana pilot dashboard</h3><p>Nine Prometheus panels cover HTTP traffic, latency, 5xx responses, proxy errors, CPU, memory, disk, backup age and scrape availability. Import the definition into a Grafana instance with access to the pilot data source.</p></div><a class="button" href="./grafana.json" download="finance-lab-pilot-grafana.json">Download Grafana JSON</a></div>
+  </section>
+  <section id="delivery"><div class="heading"><div><p class="kicker">Delivery</p><h2>DORA measures</h2></div><span class="badge">Historical pilot baseline</span></div>
+    <div class="panel"><p class="fine">Scope · verified pilot releases on 21 and 28 November 2026. Release tags and passing CI alone do not establish a deployment.</p>
+      <dl class="dora"><div><dt>Deployment frequency</dt><dd><strong>7 days apart</strong><small>Two confirmed deployments, one observed interval.</small></dd></div><div><dt>Change lead time</dt><dd><strong>40h 21m 55s</strong><small>v0.4.0 release-tip commit to production verification. One commit.</small></dd></div><div><dt>Failed deployment recovery time</dt><dd><strong>Unknown</strong><small>Needs a failed deployment linked to verified recovery.</small></dd></div><div><dt>Change fail rate</dt><dd><strong>Unknown</strong><small>Needs classified production deployments and their outcomes.</small></dd></div><div><dt>Deployment rework rate</dt><dd><strong>Unknown</strong><small>Needs deployments linked to production incidents.</small></dd></div></dl><a href="https://github.com/finance-lab-project/finance-lab/issues/63">Delivery evidence ↗</a></div>
+  </section>
+  <section id="contribute"><div class="heading"><div><p class="kicker">Project access</p><h2>Explore or contribute</h2></div></div>
+    <div class="audiences"><div class="panel"><h3>Visitors &amp; recruiters</h3><p>Explore the portfolio, inspect an actual review cycle and follow its public evidence.</p><a href="https://github.com/finance-lab-project/product">Project overview ↗</a></div><div class="panel"><h3>Contributors</h3><p>Inspect the exporter, verify the benchmark and work on instrumentation or the model-efficiency study.</p><a href="https://github.com/finance-lab-project/observability/issues">Observability issues ↗</a></div><div class="panel"><h3>Maintainers</h3><p>GitHub enforces access to private release and recovery records. Operators use their own authorized monitoring connections.</p><a href="https://github.com/finance-lab-project/release-operations/actions">Restricted operations ↗</a></div></div>
+    <details class="panel"><summary>Measurement scope and access</summary><p>Public workflow data comes from organization repositories using anonymous API requests. The application and delivery panels are dated measurements. Raw traces, prompts, billing, personal budgets and operator credentials are outside the public dataset. Provider-token coverage for the displayed PR is unknown.</p><p>OpenTelemetry is the trace interchange format. The visual process and review loop are reconstructed from recorded events. Camunda and LangGraph are potential orchestration integrations. <a href="https://github.com/finance-lab-project/observability/issues/1">Telemetry roadmap ↗</a></p></details>
+  </section>
+</main><footer><div class="wrap"><span>Finance Lab Engineering</span><a href="https://github.com/finance-lab-project/observability">Source &amp; methodology ↗</a></div></footer>
+</body></html>

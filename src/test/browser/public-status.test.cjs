@@ -69,3 +69,50 @@ test('anonymous status shows only public observations, release evidence and stal
     assert.match(await page.locator('#status').textContent(), /Stale/);
     assert.ok(requests.every(url => url === origin + '/status/'));
 });
+
+test('public engineering portal replays evidence, handles a missing API, and exports public intervals', async t => {
+    const publicDir = path.resolve('docs');
+    const publicFiles = ['.nojekyll', 'evidence.js', 'grafana.json', 'index.html', 'portal.css', 'portal.js', 'reference.js'];
+    assert.deepEqual((await fs.readdir(publicDir)).sort(), publicFiles);
+    const mime = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json'};
+    const site = http.createServer(async (req, res) => {
+        const filename = req.url === '/observability/' ? 'index.html' : req.url.slice('/observability/'.length);
+        if (!req.url.startsWith('/observability/') || !publicFiles.includes(filename)) {
+            res.writeHead(404); res.end(); return;
+        }
+        res.writeHead(200, {'Content-Type': mime[path.extname(filename)] || 'text/plain'});
+        res.end(await fs.readFile(path.join(publicDir, filename)));
+    });
+    const origin = 'http://127.0.0.1:' + await listen(site);
+    t.after(() => site.close());
+    const browser = await chromium.launch({executablePath: process.env.CHROME_BIN, headless: true});
+    t.after(() => browser.close());
+    const page = await browser.newPage();
+    const faults = [];
+    page.on('pageerror', e => faults.push(e.message));
+    await page.route('https://api.github.com/**', route => route.fulfill({status: 403, body: '{}'}));
+    await page.goto(origin + '/observability/');
+    await page.getByText(/Showing saved evidence for observability #5/).waitFor();
+    assert.equal(await page.locator('#elapsed').textContent(), '25m 34s');
+    assert.equal(await page.locator('#waterfall .barrow').count(), 6);
+    await page.getByRole('button', {name: /Production No linked receipt/}).click();
+    await page.getByText('No public production receipt is linked to this PR.').waitFor();
+    await page.locator('#cursor').focus(); await page.keyboard.press('Home');
+    assert.equal(await page.locator('[data-step="merge"] small').textContent(), 'Awaiting merge');
+    await page.getByRole('button', {name: 'Latest', exact: true}).click();
+    await page.getByRole('button', {name: 'p50', exact: true}).click();
+    assert.match(await page.locator('#latency').textContent(), /26\.5 ms/);
+    const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        page.getByRole('button', {name: 'Export OTLP JSON'}).click()
+    ]);
+    const payload = JSON.parse(await fs.readFile(await download.path(), 'utf8'));
+    const spans = payload.resourceSpans[0].scopeSpans[0].spans;
+    assert.equal(spans.length, 7);
+    assert.ok(spans.slice(1).every(s => s.traceId === spans[0].traceId && s.parentSpanId === spans[0].spanId));
+    assert.equal(JSON.parse(await fs.readFile(path.join(publicDir,'grafana.json'),'utf8')).panels.length, 9);
+    await page.setViewportSize({width: 390, height: 844});
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert.deepEqual(faults, []);
+});
+
