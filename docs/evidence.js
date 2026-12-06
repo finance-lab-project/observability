@@ -61,6 +61,7 @@ export async function loadTrace(repo, number, signal, previous) {
     signal,
   );
   const shas = new Set(commits.map((c) => c.sha));
+  shas.add(pr.head.sha);
   const eligible = listing.workflow_runs.filter(
     (r) => shas.has(r.head_sha) && ['pull_request', 'dynamic'].includes(r.event),
   );
@@ -96,6 +97,10 @@ export async function loadTrace(repo, number, signal, previous) {
     opened: pr.created_at,
     closed: pr.closed_at,
     merged: pr.merged_at,
+    headSha: pr.head.sha,
+    headCi: eligible
+      .filter((r) => r.head_sha === pr.head.sha && !/copilot.*review/i.test(r.name))
+      .map((r) => (r.status === 'completed' ? r.conclusion || 'unknown' : 'pending')),
     commits,
     reviews,
     jobs: work.flat(),

@@ -39,15 +39,16 @@ function row(label, left, width, value, accent = false, url = null) {
   n.append(url ? link(label, url) : el('span', label), track, el('b', value));
   return n;
 }
-function ciResult(jobs, has) {
-  if (!jobs.length) return 'Unobserved';
-  const states = jobs.map((j) => (has(j.end) ? j.state : 'running'));
+function ciResult(jobs, has, runs) {
+  if (!jobs.length && !runs.length) return 'Unobserved';
+  const states = [...runs, ...jobs.map((j) => (has(j.end) ? j.state : 'running'))];
   if (
     states.some((s) => ['failure', 'timed_out', 'action_required', 'startup_failure'].includes(s))
   )
     return 'Failed';
   if (states.includes('cancelled')) return 'Cancelled';
   if (states.includes('running')) return 'Running';
+  if (states.includes('pending')) return 'Pending';
   if (states.every((s) => s === 'skipped')) return 'Skipped';
   if (
     states.includes('success') &&
@@ -68,7 +69,7 @@ function render() {
   const jobs = trace.jobs
     .filter((j) => has(j.start))
     .sort((a, b) => Date.parse(a.start) - Date.parse(b.start));
-  const newestCommit = commits.at(-1)?.sha;
+  const newestCommit = cursor === null ? trace.headSha : commits.at(-1)?.sha;
   const cj = jobs.filter((j) => j.type === 'ci' && j.sha === newestCommit),
     rj = jobs.filter((j) => j.type === 'review');
   const loops = reviews.filter(
@@ -87,7 +88,7 @@ function render() {
       : rj.length
         ? 'Job observed'
         : 'Unobserved',
-    ci: ciResult(cj, has),
+    ci: ciResult(cj, has, cursor === null ? trace.headCi || [] : []),
     merge: has(trace.merged) ? 'Merged' : has(trace.closed) ? 'Closed' : 'Awaiting merge',
     deploy: 'No linked receipt',
   };
@@ -99,7 +100,7 @@ function render() {
       ? 'unknown'
       : /failed|changes requested|cancelled/i.test(values[k])
         ? 'failed'
-        : /running|commented|job observed/i.test(values[k])
+        : /pending|running|commented|job observed/i.test(values[k])
           ? 'active'
           : 'observed';
   }

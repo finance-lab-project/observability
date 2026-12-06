@@ -1,6 +1,7 @@
 export const reference = {
   repository: 'observability',
   number: 5,
+  headSha: '5a47c1eec98628df4c418162a5b13d89962ca223',
   title: 'Move monitoring and public status into observability',
   opened: '2026-12-06T04:46:44Z',
   closed: '2026-12-06T05:12:18Z',
