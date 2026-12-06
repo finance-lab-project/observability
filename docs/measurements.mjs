@@ -58,3 +58,19 @@ export function deliveryMeasures(deployments) {
     recoverySeconds: median(recoveries), recoveries: recovered.length, knownFailures: failed.length,
   };
 }
+
+export function deliveryLabels(report, formatDuration) {
+  const show = (value) => value === null ? 'Unknown' : formatDuration(value);
+  const count = report.intervals;
+  const hours = report.intervalSeconds === null ? null : Math.round(report.intervalSeconds / 3600);
+  const rate = (r) => [r.value === null ? 'Unknown' : (r.value * 100).toFixed(1) + '%',
+    r.known + ' of ' + r.total + ' deployments classified'];
+  return {
+    interval: [hours === null ? 'Unknown' : 'About ' + Math.floor(hours / 24) + 'd ' + hours % 24 + 'h apart',
+      count + ' observed interval' + (count === 1 ? '' : 's') + ' across ' + report.changeFail.total + ' deployments'],
+    lead: [show(report.leadSeconds), 'Median of ' + report.commits + ' shipped commit observations'],
+    recovery: [show(report.recoverySeconds), report.recoveries + ' complete recovery intervals, ' + report.knownFailures + ' classified failures'],
+    fail: rate(report.changeFail),
+    rework: rate(report.rework),
+  };
+}

@@ -1,4 +1,4 @@
-import { deliveryMeasures, scoreStudy } from './measurements.mjs';
+import { deliveryMeasures, deliveryLabels, scoreStudy } from './measurements.mjs';
 import { reference } from './reference.js';
 import { duration, events, get, loadTrace, otlp, seconds } from './evidence.js';
 const $ = (id) => document.getElementById(id);
@@ -313,9 +313,11 @@ async function loadPublishedMeasurements() {
   };
   const [cohort, study] = await Promise.all([read('./delivery-cohort.json'), read('./context-study.json')]);
   const delivery = deliveryMeasures(cohort.deployments);
-  $('delivery-lead').textContent = duration(delivery.leadSeconds);
-  const hours = Math.round(delivery.intervalSeconds / 3600);
-  $('delivery-interval').textContent = 'About ' + Math.floor(hours / 24) + 'd ' + hours % 24 + 'h apart';
+  for (const [metric, [value, coverage]] of Object.entries(deliveryLabels(delivery, duration))) {
+    const node = $('delivery-' + metric);
+    node.textContent = value;
+    node.nextElementSibling.textContent = coverage;
+  }
   for (const [condition, results] of Object.entries(scoreStudy(study))) {
     const node = $(condition + '-study');
     node.textContent = results.exact + '/' + results.attempts + ' exact answers';

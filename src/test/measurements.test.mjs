@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
-import { deliveryMeasures, scoreStudy } from '../../docs/measurements.mjs';
+import { deliveryMeasures, deliveryLabels, scoreStudy } from '../../docs/measurements.mjs';
 
 const load = async (file) => JSON.parse(await readFile(new URL('../../docs/' + file, import.meta.url), 'utf8'));
 
@@ -31,4 +31,18 @@ test('complete classifications distinguish zero from unavailable', () => {
   assert.equal(deliveryMeasures([deployment, failed]).changeFail.value, 0.5);
   assert.equal(deliveryMeasures([deployment, failed]).recoverySeconds, 60);
   assert.throws(() => deliveryMeasures([{ ...failed, recoveredAt: '2026-12-01T11:00:00Z' }]));
+});
+
+test('empty/single deployment and incomplete classifications never display zero by coercion', () => {
+  const zero = deliveryLabels(deliveryMeasures([]), String);
+  assert.equal(zero.interval[0], 'Unknown');
+  assert.equal(zero.lead[0], 'Unknown');
+  assert.equal(zero.recovery[0], 'Unknown');
+  assert.equal(zero.fail[0], 'Unknown');
+  const single = deliveryLabels(deliveryMeasures([
+    { at: '2026-12-01T10:00:00Z', commits: [], failed: false, rework: null },
+  ]), String);
+  assert.equal(single.interval[0], 'Unknown');
+  assert.deepEqual(single.fail, ['0.0%', '1 of 1 deployments classified']);
+  assert.deepEqual(single.rework, ['Unknown', '0 of 1 deployments classified']);
 });
