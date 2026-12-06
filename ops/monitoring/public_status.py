@@ -56,7 +56,7 @@ def render(observed, available, elapsed, history):
 <style>body{{max-width:42rem;margin:3rem auto;padding:0 1rem;font:1rem/1.6 system-ui}}
 dt{{font-weight:bold}}dd{{margin:0 0 1rem}}</style>
 <main><h1>Finance Lab status</h1>
-<p id="status">Freshness unknown</p>
+<p id="status" role="status">Freshness unknown</p>
 <dl><dt>Last observation (UTC)</dt><dd><time>{observed.isoformat()}</time></dd>
 <dt>Last pilot login probe</dt><dd>{status}</dd>
 <dt>Response time to headers</dt><dd>{latency}</dd>
@@ -65,8 +65,10 @@ dt{{font-weight:bold}}dd{{margin:0 0 1rem}}</style>
 <script>
 function update() {{
   const age = Date.now() - Date.parse(document.querySelector('time').textContent);
-  document.querySelector('#status').textContent = age >= 0 && age < 180000
+  const element = document.querySelector('#status');
+  const label = age >= 0 && age < 180000
     ? 'Current · {status}' : 'Stale · current availability unknown';
+  if (element.textContent !== label) element.textContent = label;
 }}
 update();
 setInterval(update, 1000);
