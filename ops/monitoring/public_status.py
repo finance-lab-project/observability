@@ -11,7 +11,7 @@ from pathlib import Path
 
 def release_url(tag):
     version = tuple(map(int, tag[1:].split(".")))
-    repository = "backend" if version >= (0, 5, 0) else "finance-lab"
+    repository = "finance-lab" if version < (0, 5, 0) else "backend" if version == (0, 5, 0) else "product"
     return f"https://github.com/finance-lab-project/{repository}/releases/tag/{tag}"
 
 
