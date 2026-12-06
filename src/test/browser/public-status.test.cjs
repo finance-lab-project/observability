@@ -114,5 +114,63 @@ test('public engineering portal replays evidence, handles a missing API, and exp
     await page.setViewportSize({width: 390, height: 844});
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(faults, []);
+    // A successful public API observation must survive pagination, parallel jobs, and a failed refresh.
+    const live = await browser.newPage();
+    await live.clock.install({time: new Date('2026-12-06T10:20:00Z')});
+    const at = time => '2026-12-06T' + time + ':00Z';
+    const sha = 'a'.repeat(40);
+    let paged = false;
+    let fetchedJobs = 0;
+    await live.route('https://api.github.com/**', async route => {
+        const url = new URL(route.request().url());
+        const path = url.pathname.replace('/repos/finance-lab-project/observability/', '');
+        let payload;
+        if (path === 'pulls') {
+            payload = (paged ? [9] : [8, 5]).map(number => ({number, title: 'Fixture ' + number}));
+        } else if (/^pulls\/(5|8)$/.test(path)) {
+            payload = {title: 'Fixture ' + path.split('/')[1], head: {ref:'feature'}, created_at:at('10:00'), commits:1};
+        } else if (path.endsWith('/commits')) {
+            payload = [{sha, commit: {author:{date:at('10:01')}, message:'public fixture'}}];
+        } else if (path.endsWith('/reviews')) {
+            payload = [];
+        } else if (path === 'actions/runs') {
+            payload = {workflow_runs:[{id:11, name:'Verify', status:'in_progress', head_sha:sha, event:'pull_request', updated_at:at('10:10')}]};
+        } else if (path === 'actions/runs/11/jobs') {
+            fetchedJobs++;
+            payload = {total_count:3, jobs:[
+                {id:101, started_at:at('10:02'), completed_at:at('10:04'), conclusion:'failure'},
+                {id:102, started_at:at('10:08'), completed_at:null, status:'in_progress'},
+                {id:103, started_at:at('10:09'), completed_at:at('10:10'), conclusion:'success'}
+            ]};
+        } else {
+            await route.fulfill({status:403, json:{}}); return;
+        }
+        await route.fulfill({json:payload});
+    });
+    await live.goto(origin + '/observability/');
+    const checked = () => live.getByText(/GitHub checked/).waitFor();
+    await checked();
+    await live.locator('#pull').selectOption('8');
+    await live.locator('#trace-title').getByText('Fixture 8').waitFor();
+    await checked();
+    assert.equal(await live.locator('[data-step="ci"] small').textContent(), 'Failed');
+    assert.match(await live.locator('#waterfall .barrow').nth(1).textContent(), /12m \d+s/);
+    const before = fetchedJobs;
+    paged = true;
+    await live.clock.setSystemTime(new Date('2026-12-06T10:24:00Z'));
+    await live.locator('#refresh').click();
+    await live.getByText(/Jobs observed through 10:24:/).waitFor();
+    assert.equal(fetchedJobs, before + 1);
+    assert.equal(await live.locator('#waterfall .barrow').count(), 3);
+    assert.match(await live.locator('#waterfall .barrow').nth(1).textContent(), /16m \d+s/);
+    assert.equal(await live.locator('#pull').inputValue(), '8');
+    await live.clock.setSystemTime(new Date('2026-12-06T10:30:00Z'));
+    await live.locator('#repo').selectOption('backend');
+    await live.getByText(/Showing saved evidence for observability #8/).waitFor();
+    assert.equal(await live.locator('#repo').inputValue(), 'observability');
+    assert.equal(await live.locator('#pull').inputValue(), '8');
+    assert.match(await live.locator('#waterfall .barrow').nth(1).textContent(), /16m \d+s/);
+    const [cachedDownload] = await Promise.all([live.waitForEvent('download'), live.locator('#export').click()]);
+    assert.equal(cachedDownload.suggestedFilename(), 'observability-pr-8-otlp.json');
 });
 
