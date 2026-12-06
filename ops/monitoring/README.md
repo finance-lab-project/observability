@@ -88,7 +88,8 @@ After each verified deployment, append the Moscow deployment date and public
 release tag to a private JSON array in deployment order, including rollbacks.
 For example, a synthetic receipt is `[{"date":"2026-01-10","version":"v0.0.1"}]`.
 Use an empty array before the first verified release. The page shows the last
-20 receipts and links each tag to its release evidence in this repository.
+20 receipts. Tags before v0.5.0 link to the original finance-lab repository.
+The v0.5.0 tag and subsequent backend releases link to backend.
 
 Using the existing operator account, generate the file every minute in a
 dedicated static directory once the weekly operator enables the route:
