@@ -2,6 +2,12 @@
 
 [Open the public observability portal](https://finance-lab-project.github.io/observability/). Visitors can explore an agent handoff, replay PR events, compare synthetic application timings and inspect the pilot DORA baseline. The contributor section links to the project and open instrumentation work.
 
+## Contributing
+
+Search [product issues](https://github.com/finance-lab-project/product/issues) before [opening a request](https://github.com/finance-lab-project/product/issues/new?template=work.yml&labels=component%3Aobservability). Describe one outcome and list all affected components. Use the [private reporting form](https://github.com/finance-lab-project/finance-lab/security/advisories/new) for sensitive reports.
+
+Open a draft PR against `main` with `Refs finance-lab-project/product#N` and your verification results. Keep that issue open until the full outcome is accepted. See the [product review and merge rules](https://github.com/finance-lab-project/product#product-backlog).
+
 ## Publishing and access
 
 GitHub Pages serves `main:/docs` at the organization project URL. In this repository, `docs/` is the public site root. Its JavaScript reads the public GitHub REST API anonymously, including when the visitor is signed into GitHub. The bundled PR #5 reference remains available when the API is unavailable. For a selected PR, the page inspects the latest 50 branch runs, up to eight matching runs, and up to 100 commits and reviews. The app benchmark and DORA cohort carry their own dates. Update these data alongside a public measurement or deployment receipt.
